@@ -50,6 +50,7 @@ failures = []
 context = connect()
 desktop = context.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", context)
 document = desktop.loadComponentFromURL("private:factory/scalc", "_blank", 0, ())
+document.getCurrentController().getFrame().activate()  # without a screen, Windows makes no window the current one
 sheet = document.getSheets().getByIndex(0)
 cell = sheet.getCellRangeByName
 
