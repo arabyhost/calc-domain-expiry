@@ -2,13 +2,14 @@
 import datetime
 
 from com.sun.star.beans import PropertyValue
+from com.sun.star.lang import Locale
 from com.sun.star.sheet.ConditionOperator import LESS
 
 from . import names, texts
 
 MOST = 1000
 COLUMNS = ("expires", "days", "registrar", "notes")
-DATE = 2  # com.sun.star.util.NumberFormat.DATE
+DATE = "YYYY-MM-DD"
 STYLES = (("30", "style_30", 0xB3261E), ("60", "style_60", 0x8A5A00))
 
 
@@ -39,7 +40,10 @@ class Selection:
                 values = self.sheet.getCellRangeByPosition(self.column, part.StartRow, self.column, part.EndRow).getDataArray()
                 rows += [(part.StartRow + index, str(row[0])) for index, row in enumerate(values) if row[0] != ""]
         # A heading above the domains has no dot in it
-        self.heading_row = rows.pop(0)[0] if rows and rows[0][0] == 0 and "." not in rows[0][1] else None
+        above = self.sheet.getCellByPosition(self.column, 0).getString()
+        self.heading_row = 0 if above and rows and rows[0][0] < 2 and "." not in above else None
+        if rows and self.heading_row == rows[0][0]:
+            rows.pop(0)
         if not rows:
             raise Refused(texts.say(language, "select"))
         if len(rows) > MOST:
@@ -66,6 +70,12 @@ class Selection:
         return self.last_column + 1
 
 
+def like(source, cells):
+    """The new cells take the letters of the column they belong to"""
+    for name in ("CharFontName", "CharHeight", "CharFontNameComplex", "CharHeightComplex", "CharWeight", "CharWeightComplex"):
+        setattr(cells, name, getattr(source, name))
+
+
 def style(document, language, key, color):
     styles, name = document.getStyleFamilies().getByName("CellStyles"), texts.say(language, key)
     if not styles.hasByName(name):
@@ -90,7 +100,9 @@ def write(chosen, answers, today=None):
     document, sheet, language, today = chosen.document, chosen.sheet, chosen.language, today or datetime.date.today()
     first, found, without, soon = chosen.target(), 0, 0, 0
     zero = datetime.date(document.NullDate.Year, document.NullDate.Month, document.NullDate.Day)
-    dates = document.getNumberFormats().getStandardFormat(DATE, document.CharLocale)
+    formats, english = document.getNumberFormats(), Locale("en", "US", "")
+    dates = formats.queryKey(DATE, english, False)
+    dates = formats.addNew(DATE, english) if dates < 0 else dates
     letters = sheet.getColumns().getByIndex(first).getName()
     document.getUndoManager().enterUndoContext(texts.say(language, "title"))
     document.lockControllers()
@@ -98,6 +110,10 @@ def write(chosen, answers, today=None):
         if chosen.heading_row is not None:
             for index, key in enumerate(COLUMNS):
                 sheet.getCellByPosition(first + index, chosen.heading_row).setString(texts.say(language, key))
+            like(sheet.getCellByPosition(chosen.column, chosen.heading_row),
+                 sheet.getCellRangeByPosition(first, chosen.heading_row, first + 3, chosen.heading_row))
+        like(sheet.getCellByPosition(chosen.column, chosen.rows[0][0]),
+             sheet.getCellRangeByPosition(first, chosen.rows[0][0], first + 3, chosen.rows[-1][0]))
         for row, name in chosen.rows:
             answer = answers.get(name)
             expires, days, registrar, notes = (sheet.getCellByPosition(first + index, row) for index in range(4))

@@ -16,6 +16,7 @@ import uno
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fake  # noqa: E402
 
+sys.stdout.reconfigure(encoding="utf-8")
 live = "live" in sys.argv  # asks the real registry for one real domain, to see that certificates work here
 if not live:
     os.environ["DOMAIN_DATES_REGISTRIES"] = fake.start()
@@ -87,7 +88,7 @@ def with_a_pretend_registry():
     same([cell("F%d" % row).getString() for row in range(2, 9)], ["", "", "Ended. Its owner can still get it back, for a fee.", "",
          "The registry keeps the date private.", "This is not a domain.", ""], "the notes")
     same(cell("D2:D8").ConditionalFormat.getCount(), 2, "the colours of the days")
-    same("/" in cell("C2").getString() or "-" in cell("C2").getString(), True, "the date is written as a date: " + cell("C2").getString())
+    same(cell("C2").getString(), fake.after(200).isoformat(), "the date is written as a date")
 
     cell("C2").setString("old")
     menu.trigger("dates:quiet")
