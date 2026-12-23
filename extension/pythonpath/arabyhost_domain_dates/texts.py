@@ -1,6 +1,7 @@
 """Every word the extension shows, in English, Arabic and French."""
 
 TEXTS = {
+    "ok": ("OK", "حسنًا", "OK"),
     "title": ("Domain expiry dates", "تواريخ انتهاء الدومينات", "Dates d'expiration des domaines"),
     # The four columns
     "expires": ("Expires", "ينتهي في", "Expire le"),

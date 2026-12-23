@@ -1,12 +1,11 @@
 """Domain Expiry Dates: the functions of Calc and the command of the menu."""
 import unohelper
 from com.arabyhost.calc import XDomainDates
-from com.sun.star.awt.MessageBoxType import INFOBOX, WARNINGBOX
 from com.sun.star.beans import PropertyValue
 from com.sun.star.lang import IllegalArgumentException, Locale, XLocalizable, XServiceInfo
 from com.sun.star.task import XJobExecutor
 
-from arabyhost_domain_dates import names, registry, sheet, texts
+from arabyhost_domain_dates import names, registry, sheet, texts, window
 
 FUNCTIONS = "com.arabyhost.calc.DomainDates"
 COMMANDS = "com.arabyhost.calc.DomainDatesMenu"
@@ -74,13 +73,13 @@ class Commands(unohelper.Base, XJobExecutor, XServiceInfo):
             found, without, soon = sheet.write(chosen, answers)
         except (sheet.Refused, registry.Unreachable) as refused:
             if not quiet:
-                self.tell(frame, language, str(refused) or texts.say(language, "offline"), True)
+                self.tell(frame, language, str(refused) or texts.say(language, "offline"))
             return
         if not quiet:
             lines = [texts.say(language, "done") % found]
             lines += [texts.say(language, "soon") % soon] if soon else []
             lines += [texts.say(language, "without") % without] if without else []
-            self.tell(frame, language, "\n".join(lines), bool(soon))
+            self.tell(frame, language, "\n".join(lines))
 
     def ask(self, frame, language, wanted):
         if not wanted:
@@ -92,11 +91,8 @@ class Commands(unohelper.Base, XJobExecutor, XServiceInfo):
         finally:
             bar.end()
 
-    def tell(self, frame, language, text, warning):
-        window = frame.getContainerWindow()
-        box = window.getToolkit().createMessageBox(window, WARNINGBOX if warning else INFOBOX, 1, texts.say(language, "title"), text)
-        box.execute()
-        box.dispose()
+    def tell(self, frame, language, text):
+        window.tell(self.context, frame, texts.say(language, "title"), text, texts.say(language, "ok"))
 
     def getImplementationName(self):
         return COMMANDS
