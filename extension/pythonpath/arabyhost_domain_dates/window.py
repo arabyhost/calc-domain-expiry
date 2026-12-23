@@ -9,7 +9,7 @@ def tell(context, frame, title, text, close):
     model.Title, model.Width, model.Height = title, 230, 10 * lines + 46
     label = model.createInstance("com.sun.star.awt.UnoControlFixedTextModel")
     label.PositionX, label.PositionY, label.Width, label.Height = 10, 10, 210, 10 * lines + 4
-    label.MultiLine, label.Label = True, text
+    label.MultiLine, label.NoLabel, label.Label = True, True, text
     model.insertByName("text", label)
     button = model.createInstance("com.sun.star.awt.UnoControlButtonModel")
     button.PositionX, button.PositionY, button.Width, button.Height = 168, model.Height - 22, 52, 14
