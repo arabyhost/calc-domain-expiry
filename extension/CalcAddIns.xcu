@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:component-data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="CalcAddIns" oor:package="org.openoffice.Office">
+  <node oor:name="AddInInfo">
+    <node oor:name="com.arabyhost.calc.DomainDates" oor:op="replace">
+      <node oor:name="AddInFunctions">
+        <node oor:name="domainName" oor:op="replace">
+          <prop oor:name="DisplayName">
+            <value xml:lang="en">DOMAINNAME</value>
+          </prop>
+          <prop oor:name="Description">
+            <value xml:lang="en">Gives the domain in an address or an email: https://www.example.com/page gives example.com</value>
+            <value xml:lang="ar">يستخرج الدومين من رابط أو بريد: ‎https://www.example.com/page يعطي example.com</value>
+            <value xml:lang="fr">Donne le domaine d'une adresse ou d'un e-mail : https://www.example.com/page donne example.com</value>
+          </prop>
+          <prop oor:name="Category"><value>Add-In</value></prop>
+          <prop oor:name="CompatibilityName">
+            <value xml:lang="en-US">DOMAINNAME</value>
+          </prop>
+          <node oor:name="Parameters">
+            <node oor:name="text" oor:op="replace">
+              <prop oor:name="DisplayName">
+                <value xml:lang="en">Text</value>
+                <value xml:lang="ar">النص</value>
+                <value xml:lang="fr">Texte</value>
+              </prop>
+              <prop oor:name="Description">
+                <value xml:lang="en">A domain, the address of a page or an email address</value>
+                <value xml:lang="ar">اسم دومين أو رابط صفحة أو عنوان بريد</value>
+                <value xml:lang="fr">Un domaine, l'adresse d'une page ou une adresse e-mail</value>
+              </prop>
+            </node>
+          </node>
+        </node>
+        <node oor:name="domainAscii" oor:op="replace">
+          <prop oor:name="DisplayName">
+            <value xml:lang="en">DOMAINASCII</value>
+          </prop>
+          <prop oor:name="Description">
+            <value xml:lang="en">Writes a domain in other letters the way DNS keeps it: مثال.com gives xn--mgbh0fb.com</value>
+            <value xml:lang="ar">يكتب الدومين العربي كما يحفظه نظام الأسماء: مثال.com يعطي xn--mgbh0fb.com</value>
+            <value xml:lang="fr">Écrit un domaine à accents ou en d'autres lettres comme le DNS le garde : été.fr donne xn--t-9fab.fr</value>
+          </prop>
+          <prop oor:name="Category"><value>Add-In</value></prop>
+          <prop oor:name="CompatibilityName">
+            <value xml:lang="en-US">DOMAINASCII</value>
+          </prop>
+          <node oor:name="Parameters">
+            <node oor:name="text" oor:op="replace">
+              <prop oor:name="DisplayName">
+                <value xml:lang="en">Text</value>
+                <value xml:lang="ar">النص</value>
+                <value xml:lang="fr">Texte</value>
+              </prop>
+              <prop oor:name="Description">
+                <value xml:lang="en">A domain, the address of a page or an email address</value>
+                <value xml:lang="ar">اسم دومين أو رابط صفحة أو عنوان بريد</value>
+                <value xml:lang="fr">Un domaine, l'adresse d'une page ou une adresse e-mail</value>
+              </prop>
+            </node>
+          </node>
+        </node>
+        <node oor:name="domainUnicode" oor:op="replace">
+          <prop oor:name="DisplayName">
+            <value xml:lang="en">DOMAINUNICODE</value>
+          </prop>
+          <prop oor:name="Description">
+            <value xml:lang="en">Writes a domain that starts with xn-- in its own letters: xn--mgbh0fb.com gives مثال.com</value>
+            <value xml:lang="ar">يكتب الدومين الذي يبدأ بـ xn--‎ بحروفه: xn--mgbh0fb.com يعطي مثال.com</value>
+            <value xml:lang="fr">Écrit un domaine en xn-- dans ses propres lettres : xn--t-9fab.fr donne été.fr</value>
+          </prop>
+          <prop oor:name="Category"><value>Add-In</value></prop>
+          <prop oor:name="CompatibilityName">
+            <value xml:lang="en-US">DOMAINUNICODE</value>
+          </prop>
+          <node oor:name="Parameters">
+            <node oor:name="text" oor:op="replace">
+              <prop oor:name="DisplayName">
+                <value xml:lang="en">Text</value>
+                <value xml:lang="ar">النص</value>
+                <value xml:lang="fr">Texte</value>
+              </prop>
+              <prop oor:name="Description">
+                <value xml:lang="en">A domain, the address of a page or an email address</value>
+                <value xml:lang="ar">اسم دومين أو رابط صفحة أو عنوان بريد</value>
+                <value xml:lang="fr">Un domaine, l'adresse d'une page ou une adresse e-mail</value>
+              </prop>
+            </node>
+          </node>
+        </node>
+      </node>
+    </node>
+  </node>
+</oor:component-data>

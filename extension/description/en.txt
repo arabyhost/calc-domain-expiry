@@ -1,0 +1,1 @@
+Writes beside each domain in your sheet when it expires, how many days are left and where it is registered, asked from its own registry.

@@ -1,0 +1,7 @@
+module com { module arabyhost { module calc {
+    interface XDomainDates {
+        string domainName([in] string text);
+        string domainAscii([in] string text);
+        string domainUnicode([in] string text);
+    };
+}; }; };

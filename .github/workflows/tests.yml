@@ -1,0 +1,60 @@
+name: Tests
+on:
+  push: { branches: [main], tags: ["*"] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  rules:
+    name: The rules, Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    container: python:${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix: { python: ["3.8", "3.14"] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover tests
+  linux:
+    name: In LibreOffice on Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libreoffice-calc libreoffice-dev python3-uno > /dev/null
+      - run: soffice --version && python3 tools/build.py
+      - run: /usr/bin/python3 tests/office.py dist/domain-expiry-dates.oxt
+      - run: /usr/bin/python3 tests/office.py dist/domain-expiry-dates.oxt soffice live
+      - uses: actions/upload-artifact@v4
+        with: { name: package, path: dist/domain-expiry-dates.oxt }
+  elsewhere:
+    name: In LibreOffice on ${{ matrix.os }}
+    needs: linux
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, macos-latest] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: package }
+      - if: runner.os == 'Windows'
+        run: |
+          choco install libreoffice-fresh -y --no-progress | Select-Object -Last 3
+          & "C:\Program Files\LibreOffice\program\python.exe" tests/office.py domain-expiry-dates.oxt "C:\Program Files\LibreOffice\program\soffice.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "C:\Program Files\LibreOffice\program\python.exe" tests/office.py domain-expiry-dates.oxt "C:\Program Files\LibreOffice\program\soffice.exe" live
+          exit $LASTEXITCODE
+      - if: runner.os == 'macOS'
+        run: |
+          brew install --quiet --cask libreoffice
+          /Applications/LibreOffice.app/Contents/Resources/python tests/office.py domain-expiry-dates.oxt /Applications/LibreOffice.app/Contents/MacOS/soffice
+          /Applications/LibreOffice.app/Contents/Resources/python tests/office.py domain-expiry-dates.oxt /Applications/LibreOffice.app/Contents/MacOS/soffice live
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [rules, linux]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: package }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "${{ github.ref_name }}" domain-expiry-dates.oxt --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
